@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Clicker Game - Lab Manual</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-secondary: #1e293b;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --code-bg: #1e1e1e;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+            padding: 60px 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .header .subtitle {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 20px 6px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Navigation */
+        .nav {
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            overflow-x: auto;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            white-space: nowrap;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .nav a:hover {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .nav a.active {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        /* Custom scrollbar for nav */
+        .nav::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .nav::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        .nav::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .nav::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 40px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 80px;
+            height: fit-content;
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .sidebar h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .sidebar a:hover {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .sidebar a.active {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.15);
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .content {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 48px;
+            border: 1px solid var(--border);
+            min-height: 600px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .content h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 48px 0 24px;
+            color: var(--text);
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .content h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--text);
+        }
+
+        .content h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: var(--text-secondary);
+        }
+
+        .content p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .content ul, .content ol {
+            margin: 16px 0 16px 24px;
+            color: var(--text-secondary);
+        }
+
+        .content li {
+            margin-bottom: 8px;
+        }
+
+        /* Code Blocks */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            margin: 24px 0;
+            position: relative;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #a5d6ff;
+        }
+
+        pre code {
+            display: block;
+            line-height: 1.6;
+        }
+
+        .code-header {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Inline Code */
+        p code, li code {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--primary);
+        }
+
+        /* Info Boxes */
+        .info-box {
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            border-left: 4px solid;
+        }
+
+        .info-box.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary);
+        }
+
+        .info-box.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+        }
+
+        .info-box.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--warning);
+        }
+
+        .info-box.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 32px 0;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+        }
+
+        .feature-card h4 {
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .feature-card p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Architecture Diagram */
+        .architecture {
+            background: var(--bg-secondary);
+            padding: 32px;
+            border-radius: 12px;
+            margin: 32px 0;
+            border: 1px solid var(--border);
+            font-family: monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: background 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface);
+            border-color: var(--primary);
+            color: var(--text);
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 64px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            margin: 24px 0;
+        }
+
+        .checklist li {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-left: 4px solid var(--border);
+        }
+
+        .checklist li:before {
+            content: "☐ ";
+            margin-right: 8px;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                order: -1;
+            }
+
+            .content {
+                padding: 32px 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header .subtitle {
+                font-size: 1rem;
+            }
+
+            .content h1 {
+                font-size: 2rem;
+            }
+
+            .content h2 {
+                font-size: 1.5rem;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>Blockchain Clicker Game</h1>
+        <p class="subtitle">Complete Lab Manual - Build a Production-Ready Web3 DApp with Modular Architecture</p>
+        <div>
+            <span class="badge">Step-by-Step Guide</span>
+            <span class="badge">Copy-Paste Ready</span>
+            <span class="badge">Modular Design</span>
+            <span class="badge">Full Stack Web3</span>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="javascript:void(0)" onclick="scrollToSection('intro')" class="active">Introduction</a>
+            <a href="javascript:void(0)" onclick="scrollToSection('prerequisites')">Prerequisites</a>
+            <a href="javascript:void(0)" onclick="loadModule('smart-contract')">Smart Contract</a>
+            <a href="javascript:void(0)" onclick="loadModule('config')">Configuration</a>
+            <a href="javascript:void(0)" onclick="loadModule('web3-service')">Web3 Service</a>
+            <a href="javascript:void(0)" onclick="loadModule('game-engine')">Game Engine</a>
+            <a href="javascript:void(0)" onclick="loadModule('ui-controller')">UI Controller</a>
+            <a href="javascript:void(0)" onclick="loadModule('main-app')">Main App</a>
+            <a href="javascript:void(0)" onclick="loadModule('styling')">Styling</a>
+            <a href="javascript:void(0)" onclick="loadModule('html-structure')">HTML</a>
+            <a href="javascript:void(0)" onclick="loadModule('deployment')">Deployment</a>
+            <a href="javascript:void(0)" onclick="loadModule('testing')">Testing</a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h3>Table of Contents</h3>
+            <ul>
+                <li><a href="javascript:void(0)" onclick="scrollToSection('intro')" class="active">Introduction</a></li>
+                <li><a href="javascript:void(0)" onclick="scrollToSection('what-youll-build')">What You'll Build</a></li>
+                <li><a href="javascript:void(0)" onclick="scrollToSection('prerequisites')">Prerequisites</a></li>
+                <li><a href="javascript:void(0)" onclick="scrollToSection('project-setup')">Project Setup</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('smart-contract')">Module 1: Smart Contract</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('config')">Module 2: Configuration</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('web3-service')">Module 3: Web3 Service</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('game-engine')">Module 4: Game Engine</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('ui-controller')">Module 5: UI Controller</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('main-app')">Module 6: Main App</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('styling')">Module 7: Styling</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('html-structure')">Module 8: HTML</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('deployment')">Deployment Guide</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('testing')">Testing</a></li>
+                <li><a href="javascript:void(0)" onclick="loadModule('troubleshooting')">Troubleshooting</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content" id="mainContent">
+            <!-- Introduction Section -->
+            <section id="intro">
+                <h1>Introduction</h1>
+                <p>Welcome to this comprehensive lab manual. In this guide, you'll learn how to build a <strong>professional, modular blockchain clicker game</strong> from scratch. You'll create a production-ready Web3 application using modern software architecture patterns.</p>
+
+                <div class="info-box info">
+                    <strong>What Makes This Project Special</strong>
+                    <ul style="margin: 12px 0 0 20px;">
+                        <li><strong>Modular Architecture</strong> - Separation of concerns using ES6 modules</li>
+                        <li><strong>Smart Contract Integration</strong> - Store game scores permanently on Ethereum Sepolia testnet</li>
+                        <li><strong>Professional UI/UX</strong> - Clean, minimalist design with BEM CSS methodology</li>
+                        <li><strong>Industry-Standard Patterns</strong> - Service layer, event-driven architecture, state management</li>
+                        <li><strong>MetaMask Integration</strong> - Seamless wallet connection and automatic network switching</li>
+                    </ul>
+                </div>
+
+                <h3>Learning Outcomes</h3>
+                <p>After completing this lab, you will be able to:</p>
+                <ul>
+                    <li>Master modular JavaScript architecture for scalable applications</li>
+                    <li>Understand Web3 integration patterns and blockchain interactions</li>
+                    <li>Deploy and interact with Ethereum smart contracts</li>
+                    <li>Build production-ready blockchain applications</li>
+                    <li>Implement professional UI/UX patterns following industry standards</li>
+                </ul>
+            </section>
+
+            <!-- What You'll Build -->
+            <section id="what-youll-build">
+                <h2>What You'll Build</h2>
+                
+                <h3>The Final Product</h3>
+                <p>A blockchain-powered clicker game where players:</p>
+                <ol>
+                    <li>Connect their MetaMask wallet to the application</li>
+                    <li>Play a 10-second clicking challenge game</li>
+                    <li>Store their game scores permanently on the Sepolia blockchain</li>
+                    <li>View their statistics and score history stored on-chain</li>
+                </ol>
+
+                <h3>Technical Architecture</h3>
+                <div class="architecture">
+clicker-game/
+├── contracts/
+│   └── SimpleClickerScores.sol    # Smart contract
+├── js/
+│   ├── config.js                  # Configuration constants
+│   ├── Web3Service.js             # Blockchain interaction layer
+│   ├── GameEngine.js              # Game logic and state
+│   ├── UIController.js            # DOM manipulation
+│   └── app.js                     # Main application orchestrator
+├── css/
+│   └── styles.css                 # Modular CSS with BEM
+└── index.html                     # Clean HTML structure
+                </div>
+
+                <h3>Key Features</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Wallet Connection</h4>
+                        <p>MetaMask integration with automatic network switching to Sepolia testnet</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Game Mechanics</h4>
+                        <p>3-second countdown timer, 10-second gameplay duration, real-time click tracking</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Blockchain Storage</h4>
+                        <p>Permanent score storage on Sepolia testnet using gas-optimized smart contract</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Statistics Dashboard</h4>
+                        <p>Track best score, total games played, total clicks, and on-chain records</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Responsive Design</h4>
+                        <p>Works seamlessly across desktop, tablet, and mobile devices</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Demo Mode</h4>
+                        <p>Local storage fallback for testing functionality without wallet connection</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prerequisites -->
+            <section id="prerequisites">
+                <h2>Prerequisites</h2>
+
+                <h3>Required Knowledge</h3>
+                <ul>
+                    <li>Basic JavaScript (ES6+ syntax including arrow functions, modules, async/await)</li>
+                    <li>HTML5 and CSS3 fundamentals</li>
+                    <li>Basic understanding of blockchain concepts (blocks, transactions, wallets)</li>
+                    <li>Familiarity with command line interface (terminal/cmd)</li>
+                </ul>
+
+                <h3>Required Software and Tools</h3>
+                <ol>
+                    <li><strong>Code Editor</strong> - VS Code, Sublime Text, or any editor of your choice</li>
+                    <li><strong>Web Browser</strong> - Chrome or Firefox with MetaMask extension installed</li>
+                    <li><strong>Node.js</strong> - Version 16 or higher (for running local development server)</li>
+                    <li><strong>MetaMask Wallet</strong> - Browser extension for connecting to blockchain</li>
+                    <li><strong>Sepolia Test ETH</strong> - Free testnet currency for deploying smart contract (instructions included)</li>
+                </ol>
+
+                <div class="info-box warning">
+                    <strong>Important: Verify Your Setup</strong>
+                    <p>Before starting, make sure all required tools are properly installed:</p>
+                </div>
+
+                <pre><code># Check Node.js version
+node --version  # Should be v16+
+
+# Check npm version
+npm --version
+
+# Optional: Install http-server globally for testing
+npm install -g http-server</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+            </section>
+
+            <!-- Project Setup -->
+            <section id="project-setup">
+                <h2>Project Setup</h2>
+
+                <h3>Step 1: Create Project Structure</h3>
+                <p>Open your terminal (Command Prompt on Windows or Terminal on Mac/Linux) and execute the following commands:</p>
+
+                <pre><code># Create main project folder
+mkdir clicker-game
+cd clicker-game
+
+# Create all subdirectories
+mkdir contracts js css
+
+# Create placeholder files
+touch index.html
+touch css/styles.css
+touch js/config.js js/Web3Service.js js/GameEngine.js js/UIController.js js/app.js
+touch contracts/SimpleClickerScores.sol</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                <h3>Step 2: Verify Structure</h3>
+                <p>Run this command to verify your structure:</p>
+
+                <pre><code>tree -L 2</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                <p>Expected output:</p>
+                <div class="architecture">
+clicker-game/
+├── contracts/
+│   └── SimpleClickerScores.sol
+├── css/
+│   └── styles.css
+├── js/
+│   ├── config.js
+│   ├── Web3Service.js
+│   ├── GameEngine.js
+│   ├── UIController.js
+│   └── app.js
+└── index.html
+                </div>
+
+                <div class="info-box success">
+                    <strong>Checkpoint</strong>
+                    <p>Your project structure is now ready. Proceed to the next module to start building the application.</p>
+                </div>
+            </section>
+
+            <!-- Navigation Buttons -->
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="scrollToSection('intro')">Back to Top</button>
+                <button class="btn" onclick="loadModule('smart-contract')">Continue to Module 1</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Copy code functionality
+        function copyCode(btn) {
+            const pre = btn.parentElement;
+            const code = pre.querySelector('code').textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Smooth scroll
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Progress bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // Active nav link
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav a, .sidebar a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 100)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Load module content
+        function loadModule(moduleId) {
+            const modules = {
+                'smart-contract': `
+                    <h1>Module 1: Smart Contract Development</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create a Solidity smart contract that stores player scores permanently on the Sepolia blockchain. This contract will handle score submissions, track best scores, and maintain comprehensive player statistics.</p>
+                    </div>
+
+                    <h2>Step 1: Open Contract File</h2>
+                    <p>Open your code editor and navigate to <code>contracts/SimpleClickerScores.sol</code>. This is where we'll write our smart contract code.</p>
+
+                    <h2>Step 2: Copy-Paste the Contract</h2>
+                    <pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/**
+ * @title SimpleClickerScores
+ * @dev A simple smart contract to store clicker game scores on-chain
+ */
+contract SimpleClickerScores {
+    
+    // Score entry structure
+    struct ScoreEntry {
+        uint256 score;
+        uint256 timestamp;
+    }
+    
+    // State variables
+    mapping(address => ScoreEntry[]) public playerScores;
+    mapping(address => uint256) public playerBestScore;
+    mapping(address => uint256) public playerTotalClicks;
+    
+    // Events
+    event ScoreSubmitted(
+        address indexed player,
+        uint256 score,
+        uint256 timestamp
+    );
+    
+    /**
+     * @notice Submit a new game score
+     * @param _clicks Number of clicks achieved
+     */
+    function submitScore(uint256 _clicks) external {
+        require(_clicks > 0 && _clicks <= 1000, "Invalid score");
+        
+        playerScores[msg.sender].push(ScoreEntry({
+            score: _clicks,
+            timestamp: block.timestamp
+        }));
+        
+        if (_clicks > playerBestScore[msg.sender]) {
+            playerBestScore[msg.sender] = _clicks;
+        }
+        
+        playerTotalClicks[msg.sender] += _clicks;
+        
+        emit ScoreSubmitted(msg.sender, _clicks, block.timestamp);
+    }
+    
+    /**
+     * @notice Get all scores for a player
+     * @param _player Address of the player
+     */
+    function getPlayerScores(address _player) 
+        external 
+        view 
+        returns (uint256[] memory) 
+    {
+        uint256 scoresCount = playerScores[_player].length;
+        uint256[] memory scores = new uint256[](scoresCount);
+        
+        for (uint256 i = 0; i < scoresCount; i++) {
+            scores[i] = playerScores[_player][i].score;
+        }
+        
+        return scores;
+    }
+    
+    /**
+     * @notice Get player statistics
+     * @param _player Address of the player
+     */
+    function getPlayerStats(address _player) 
+        external 
+        view 
+        returns (
+            uint256 totalScores,
+            uint256 bestScore,
+            uint256 totalClicks
+        ) 
+    {
+        totalScores = playerScores[_player].length;
+        bestScore = playerBestScore[_player];
+        totalClicks = playerTotalClicks[_player];
+    }
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Understanding the Contract</h2>
+                    
+                    <h3>Key Components Explained</h3>
+                    <ul>
+                        <li><strong>ScoreEntry Struct</strong> - A data structure that stores individual game scores along with timestamps (when the game was played)</li>
+                        <li><strong>playerScores Mapping</strong> - Complete history of all games played by each player address</li>
+                        <li><strong>playerBestScore Mapping</strong> - The highest score ever achieved by each player</li>
+                        <li><strong>playerTotalClicks Mapping</strong> - Sum of all clicks across all games for each player</li>
+                    </ul>
+
+                    <h3>Security Features</h3>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h4>Score Validation</h4>
+                            <p>Enforces score range between 1-1000 to prevent invalid data submissions</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>No External Calls</h4>
+                            <p>Contract doesn't call external contracts, eliminating reentrancy vulnerabilities</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>Gas Optimization</h4>
+                            <p>Uses efficient storage patterns to minimize transaction costs</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>Smart contract code is complete. We will deploy this contract using Remix IDE in the deployment section later.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('intro')">Previous: Introduction</button>
+                        <button class="btn" onclick="loadModule('config')">Next: Module 2 Configuration</button>
+                    </div>
+                `,
+                'config': `
+                    <h1>Module 2: Configuration Setup</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create a centralized configuration file that stores all constants, network settings, and application values. This ensures maintainability and makes updates easier.</p>
+                    </div>
+
+                    <h2>Why Configuration Matters</h2>
+                    <ul>
+                        <li><strong>Single Source of Truth</strong> - All settings stored in one location</li>
+                        <li><strong>Easy Maintenance</strong> - Update contract address or network settings in one place</li>
+                        <li><strong>Type Safety</strong> - Organized constants prevent typos and errors</li>
+                        <li><strong>Team Collaboration</strong> - Clear structure for team members</li>
+                    </ul>
+
+                    <h2>Step 1: Open Configuration File</h2>
+                    <p>Open your code editor and navigate to <code>js/config.js</code>.</p>
+
+                    <h2>Step 2: Add Configuration Code</h2>
+                    <p>Copy and paste the following code:</p>
+
+                    <pre><code>/**
+ * Configuration constants for the Clicker Challenge application
+ * @module config
+ */
+
+export const CONFIG = {
+    // Smart Contract Configuration
+    CONTRACT_ADDRESS: "0x3A51Ba133C8F844427a93A18BD06D996875d7722",
+    
+    // Network Configuration
+    SEPOLIA: {
+        CHAIN_ID: "0xaa36a7", // 11155111 in hex
+        CHAIN_ID_DEC: 11155111,
+        NAME: "Sepolia Testnet",
+        CURRENCY: {
+            NAME: "ETH",
+            SYMBOL: "ETH",
+            DECIMALS: 18
+        },
+        RPC_URL: "https://rpc.sepolia.org",
+        EXPLORER_URL: "https://sepolia.etherscan.io"
+    },
+    
+    // Game Configuration
+    GAME: {
+        DURATION: 10.0, // seconds
+        TIMER_INTERVAL: 100, // milliseconds
+        WARNING_THRESHOLD: 6.0, // seconds
+        DANGER_THRESHOLD: 3.0, // seconds
+        COUNTDOWN_START: 3, // seconds
+        MIN_SCORE: 1,
+        MAX_SCORE: 1000
+    },
+    
+    // Alert Configuration
+    ALERT: {
+        DURATION: 5000 // milliseconds
+    },
+    
+    // LocalStorage Keys
+    STORAGE_KEYS: {
+        PLAYER_STATS: 'playerStats'
+    }
+};
+
+/**
+ * Smart Contract ABI
+ */
+export const CONTRACT_ABI = [
+    "function submitScore(uint256 _clicks) external",
+    "function getPlayerScores(address _player) external view returns (uint256[] memory)",
+    "function getPlayerStats(address _player) external view returns (uint256 totalScores, uint256 bestScore, uint256 totalClicks)",
+    "event ScoreSubmitted(address indexed player, uint256 score, uint256 timestamp)"
+];
+
+/**
+ * Alert types for UI notifications
+ */
+export const ALERT_TYPES = {
+    SUCCESS: 'success',
+    ERROR: 'error',
+    WARNING: 'warning',
+    INFO: 'info'
+};
+
+/**
+ * Game states
+ */
+export const GAME_STATES = {
+    IDLE: 'idle',
+    COUNTDOWN: 'countdown',
+    PLAYING: 'playing',
+    FINISHED: 'finished'
+};
+
+/**
+ * Connection states
+ */
+export const CONNECTION_STATES = {
+    DISCONNECTED: 'disconnected',
+    CONNECTING: 'connecting',
+    CONNECTED: 'connected',
+    ERROR: 'error'
+};</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Understanding the Configuration</h2>
+
+                    <h3>Main Configuration Sections</h3>
+                    
+                    <h4>1. CONFIG Object</h4>
+                    <p>The main configuration object containing all application settings:</p>
+                    <ul>
+                        <li><code>CONTRACT_ADDRESS</code> - Your deployed smart contract address</li>
+                        <li><code>SEPOLIA</code> - Network-specific settings (chain ID, RPC URL, explorer)</li>
+                        <li><code>GAME</code> - Game mechanics parameters (duration, thresholds)</li>
+                        <li><code>ALERT</code> - UI notification settings</li>
+                        <li><code>STORAGE_KEYS</code> - LocalStorage key names</li>
+                    </ul>
+
+                    <h4>2. CONTRACT_ABI</h4>
+                    <p>The Application Binary Interface defines how to interact with your smart contract. It tells ethers.js library which functions are available and how to call them.</p>
+
+                    <h4>3. State Constants</h4>
+                    <p>Predefined constants for different application states:</p>
+                    <ul>
+                        <li><code>ALERT_TYPES</code> - For showing notifications</li>
+                        <li><code>GAME_STATES</code> - Tracking game lifecycle</li>
+                        <li><code>CONNECTION_STATES</code> - Wallet connection status</li>
+                    </ul>
+
+                    <h2>Customization</h2>
+                    
+                    <div class="info-box warning">
+                        <strong>Important</strong>
+                        <p>After deploying your smart contract, you must update the <code>CONTRACT_ADDRESS</code> value with your actual deployed contract address.</p>
+                    </div>
+
+                    <h3>Game Settings Customization</h3>
+                    <p>You can modify game mechanics by changing these values:</p>
+                    <pre><code>GAME: {
+    DURATION: 10.0,          // Change to 15.0 for longer games
+    COUNTDOWN_START: 3,      // Change to 5 for longer countdown
+    MAX_SCORE: 1000         // Increase for higher score limits
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>Configuration module is complete. All constants are now centralized and ready to be imported by other modules.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('smart-contract')">Previous: Smart Contract</button>
+                        <button class="btn" onclick="loadModule('web3-service')">Next: Web3 Service</button>
+                    </div>
+                `,
+                'web3-service': `
+                    <h1>Module 3: Web3 Service Layer</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create a service layer that handles all blockchain interactions including MetaMask connection, network switching, and smart contract communication. This module encapsulates Web3 complexity and provides a clean API for the application.</p>
+                    </div>
+
+                    <h2>Why a Service Layer?</h2>
+                    <ul>
+                        <li><strong>Separation of Concerns</strong> - Isolates blockchain logic from UI and game logic</li>
+                        <li><strong>Reusability</strong> - Can be used across multiple components</li>
+                        <li><strong>Testability</strong> - Easy to mock and test blockchain interactions</li>
+                        <li><strong>Maintainability</strong> - All Web3 code in one place for easy updates</li>
+                    </ul>
+
+                    <h2>Step 1: Open Web3Service File</h2>
+                    <p>Open your code editor and navigate to <code>js/Web3Service.js</code>.</p>
+
+                    <h2>Step 2: Add Web3Service Code</h2>
+                    <p>Copy and paste the following complete service implementation:</p>
+
+                    <pre><code>/**
+ * Web3Service - Handles all blockchain interactions
+ * @module Web3Service
+ */
+
+import { ethers } from 'https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.esm.min.js';
+import { CONFIG, CONTRACT_ABI, CONNECTION_STATES } from './config.js';
+
+export class Web3Service {
+    constructor() {
+        this.provider = null;
+        this.signer = null;
+        this.contract = null;
+        this.walletAddress = null;
+        this.isConnected = false;
+        this.connectionState = CONNECTION_STATES.DISCONNECTED;
+    }
+
+    /**
+     * Check if MetaMask is installed
+     */
+    isMetaMaskInstalled() {
+        return typeof window.ethereum !== 'undefined';
+    }
+
+    /**
+     * Connect to MetaMask wallet
+     */
+    async connect() {
+        if (!this.isMetaMaskInstalled()) {
+            throw new Error('MetaMask is not installed. Please install MetaMask browser extension.');
+        }
+
+        try {
+            this.connectionState = CONNECTION_STATES.CONNECTING;
+
+            // Request account access
+            const accounts = await window.ethereum.request({ 
+                method: 'eth_requestAccounts' 
+            });
+
+            if (!accounts || accounts.length === 0) {
+                throw new Error('No accounts found');
+            }
+
+            this.walletAddress = accounts[0];
+
+            // Initialize provider and signer
+            this.provider = new ethers.providers.Web3Provider(window.ethereum);
+            this.signer = this.provider.getSigner();
+
+            // Ensure correct network
+            await this._ensureCorrectNetwork();
+
+            // Initialize contract
+            this.contract = new ethers.Contract(
+                CONFIG.CONTRACT_ADDRESS,
+                CONTRACT_ABI,
+                this.signer
+            );
+
+            this.isConnected = true;
+            this.connectionState = CONNECTION_STATES.CONNECTED;
+
+            // Listen for account changes
+            window.ethereum.on('accountsChanged', (accounts) => {
+                if (accounts.length === 0) {
+                    this.disconnect();
+                } else {
+                    this.walletAddress = accounts[0];
+                    window.location.reload();
+                }
+            });
+
+            // Listen for network changes
+            window.ethereum.on('chainChanged', () => {
+                window.location.reload();
+            });
+
+            return {
+                address: this.walletAddress,
+                network: await this.provider.getNetwork()
+            };
+
+        } catch (error) {
+            this.connectionState = CONNECTION_STATES.ERROR;
+            console.error('Connection error:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Disconnect wallet
+     */
+    disconnect() {
+        this.provider = null;
+        this.signer = null;
+        this.contract = null;
+        this.walletAddress = null;
+        this.isConnected = false;
+        this.connectionState = CONNECTION_STATES.DISCONNECTED;
+    }
+
+    /**
+     * Ensure user is on Sepolia network
+     */
+    async _ensureCorrectNetwork() {
+        const network = await this.provider.getNetwork();
+        
+        if (network.chainId !== CONFIG.SEPOLIA.CHAIN_ID_DEC) {
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: CONFIG.SEPOLIA.CHAIN_ID }],
+                });
+            } catch (switchError) {
+                // Network not added to MetaMask
+                if (switchError.code === 4902) {
+                    await window.ethereum.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [{
+                            chainId: CONFIG.SEPOLIA.CHAIN_ID,
+                            chainName: CONFIG.SEPOLIA.NAME,
+                            nativeCurrency: CONFIG.SEPOLIA.CURRENCY,
+                            rpcUrls: [CONFIG.SEPOLIA.RPC_URL],
+                            blockExplorerUrls: [CONFIG.SEPOLIA.EXPLORER_URL]
+                        }]
+                    });
+                } else {
+                    throw switchError;
+                }
+            }
+        }
+    }
+
+    /**
+     * Submit score to blockchain
+     */
+    async submitScore(clicks) {
+        if (!this.isConnected || !this.contract) {
+            throw new Error('Wallet not connected');
+        }
+
+        if (clicks < CONFIG.GAME.MIN_SCORE || clicks > CONFIG.GAME.MAX_SCORE) {
+            throw new Error(\`Invalid score. Must be between \${CONFIG.GAME.MIN_SCORE} and \${CONFIG.GAME.MAX_SCORE}\`);
+        }
+
+        try {
+            const tx = await this.contract.submitScore(clicks);
+            const receipt = await tx.wait();
+            
+            return {
+                success: true,
+                transactionHash: receipt.transactionHash,
+                blockNumber: receipt.blockNumber
+            };
+
+        } catch (error) {
+            console.error('Submit score error:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get player statistics from blockchain
+     */
+    async getPlayerStats(address = null) {
+        if (!this.contract) {
+            throw new Error('Contract not initialized');
+        }
+
+        const playerAddress = address || this.walletAddress;
+
+        try {
+            const stats = await this.contract.getPlayerStats(playerAddress);
+            
+            return {
+                totalGames: stats.totalScores.toNumber(),
+                bestScore: stats.bestScore.toNumber(),
+                totalClicks: stats.totalClicks.toNumber()
+            };
+
+        } catch (error) {
+            console.error('Get stats error:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get all scores for a player
+     */
+    async getPlayerScores(address = null) {
+        if (!this.contract) {
+            throw new Error('Contract not initialized');
+        }
+
+        const playerAddress = address || this.walletAddress;
+
+        try {
+            const scores = await this.contract.getPlayerScores(playerAddress);
+            return scores.map(score => score.toNumber());
+
+        } catch (error) {
+            console.error('Get scores error:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Format wallet address for display
+     */
+    formatAddress(address = null) {
+        const addr = address || this.walletAddress;
+        if (!addr) return '';
+        return \`\${addr.substring(0, 6)}...\${addr.substring(addr.length - 4)}\`;
+    }
+
+    /**
+     * Get connection status
+     */
+    getConnectionState() {
+        return this.connectionState;
+    }
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Understanding the Web3Service</h2>
+
+                    <h3>Class Structure</h3>
+                    <p>The Web3Service is organized as an ES6 class with the following key properties:</p>
+                    <ul>
+                        <li><code>provider</code> - Ethers.js provider for reading blockchain data</li>
+                        <li><code>signer</code> - Ethers.js signer for sending transactions</li>
+                        <li><code>contract</code> - Contract instance for interacting with smart contract</li>
+                        <li><code>walletAddress</code> - Currently connected wallet address</li>
+                        <li><code>connectionState</code> - Current connection status</li>
+                    </ul>
+
+                    <h3>Key Methods Explained</h3>
+
+                    <h4>1. connect()</h4>
+                    <p>Handles the complete wallet connection flow:</p>
+                    <ul>
+                        <li>Checks if MetaMask is installed</li>
+                        <li>Requests account access from user</li>
+                        <li>Initializes ethers.js provider and signer</li>
+                        <li>Ensures user is on Sepolia network</li>
+                        <li>Initializes smart contract instance</li>
+                        <li>Sets up event listeners for account/network changes</li>
+                    </ul>
+
+                    <h4>2. _ensureCorrectNetwork()</h4>
+                    <p>Automatically switches user to Sepolia testnet:</p>
+                    <ul>
+                        <li>Checks current network</li>
+                        <li>If wrong network, attempts to switch</li>
+                        <li>If Sepolia not added, prompts user to add it</li>
+                        <li>Uses configuration values for network details</li>
+                    </ul>
+
+                    <h4>3. submitScore()</h4>
+                    <p>Submits game score to blockchain:</p>
+                    <ul>
+                        <li>Validates score is within acceptable range</li>
+                        <li>Sends transaction to smart contract</li>
+                        <li>Waits for transaction confirmation</li>
+                        <li>Returns transaction hash and block number</li>
+                    </ul>
+
+                    <h4>4. getPlayerStats()</h4>
+                    <p>Retrieves player statistics from blockchain:</p>
+                    <ul>
+                        <li>Calls smart contract view function</li>
+                        <li>Converts BigNumber values to regular numbers</li>
+                        <li>Returns formatted statistics object</li>
+                    </ul>
+
+                    <h3>Error Handling</h3>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h4>MetaMask Detection</h4>
+                            <p>Checks if MetaMask is installed before attempting connection</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>Network Validation</h4>
+                            <p>Ensures user is on correct network before transactions</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>Score Validation</h4>
+                            <p>Validates score range before submitting to blockchain</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>Try-Catch Blocks</h4>
+                            <p>All async operations wrapped in error handling</p>
+                        </div>
+                    </div>
+
+                    <h3>Event Listeners</h3>
+                    <p>The service listens for MetaMask events:</p>
+                    <pre><code>// Account changes - reload page when user switches accounts
+window.ethereum.on('accountsChanged', (accounts) => {
+    if (accounts.length === 0) {
+        this.disconnect();
+    } else {
+        window.location.reload();
+    }
+});
+
+// Network changes - reload page when user switches network
+window.ethereum.on('chainChanged', () => {
+    window.location.reload();
+});</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Usage Example</h2>
+                    <p>Here's how other modules will use this service:</p>
+                    <pre><code>// Import the service
+import { Web3Service } from './Web3Service.js';
+
+// Create instance
+const web3Service = new Web3Service();
+
+// Connect wallet
+try {
+    const result = await web3Service.connect();
+    console.log('Connected:', result.address);
+} catch (error) {
+    console.error('Connection failed:', error.message);
+}
+
+// Submit score
+try {
+    const result = await web3Service.submitScore(42);
+    console.log('Score submitted:', result.transactionHash);
+} catch (error) {
+    console.error('Submission failed:', error.message);
+}
+
+// Get stats
+const stats = await web3Service.getPlayerStats();
+console.log('Stats:', stats);</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>Web3Service is complete. This service provides a clean abstraction over blockchain interactions and will be used by the main application to handle all Web3 functionality.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('config')">Previous: Configuration</button>
+                        <button class="btn" onclick="loadModule('game-engine')">Next: Game Engine</button>
+                    </div>
+                `,
+                'game-engine': `
+                    <h1>Module 4: Game Engine</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create the game engine that manages game state, handles timing logic, tracks clicks, and emits events. This module is the core of the game logic and operates independently from UI and blockchain concerns.</p>
+                    </div>
+
+                    <h2>Game Engine Responsibilities</h2>
+                    <ul>
+                        <li><strong>State Management</strong> - Track game state (idle, countdown, playing, finished)</li>
+                        <li><strong>Timer Logic</strong> - Handle countdown and gameplay timers</li>
+                        <li><strong>Click Tracking</strong> - Count and validate player clicks</li>
+                        <li><strong>Event Emission</strong> - Notify other modules of state changes</li>
+                    </ul>
+
+                    <h2>Step 1: Open GameEngine File</h2>
+                    <p>Navigate to <code>js/GameEngine.js</code> in your editor.</p>
+
+                    <h2>Step 2: Add GameEngine Code</h2>
+                    <pre><code>/**
+ * GameEngine - Manages game state and logic
+ * @module GameEngine
+ */
+
+import { CONFIG, GAME_STATES } from './config.js';
+
+export class GameEngine {
+    constructor() {
+        this.state = GAME_STATES.IDLE;
+        this.clicks = 0;
+        this.timeRemaining = 0;
+        this.countdownValue = CONFIG.GAME.COUNTDOWN_START;
+        this.timerInterval = null;
+        this.countdownInterval = null;
+        
+        // Event listeners
+        this.onStateChange = null;
+        this.onClickUpdate = null;
+        this.onTimerUpdate = null;
+        this.onCountdownUpdate = null;
+        this.onGameEnd = null;
+    }
+
+    /**
+     * Start countdown before game begins
+     */
+    startCountdown() {
+        if (this.state !== GAME_STATES.IDLE) {
+            console.warn('Cannot start countdown: Game not in idle state');
+            return;
+        }
+
+        this.state = GAME_STATES.COUNTDOWN;
+        this.countdownValue = CONFIG.GAME.COUNTDOWN_START;
+        this._emitStateChange();
+        this._emitCountdownUpdate();
+
+        this.countdownInterval = setInterval(() => {
+            this.countdownValue--;
+            this._emitCountdownUpdate();
+
+            if (this.countdownValue <= 0) {
+                clearInterval(this.countdownInterval);
+                this.startGameplay();
+            }
+        }, 1000);
+    }
+
+    /**
+     * Start actual gameplay
+     */
+    startGameplay() {
+        this.state = GAME_STATES.PLAYING;
+        this.clicks = 0;
+        this.timeRemaining = CONFIG.GAME.DURATION;
+        this._emitStateChange();
+        this._emitTimerUpdate();
+        this._emitClickUpdate();
+
+        this.timerInterval = setInterval(() => {
+            this.timeRemaining -= CONFIG.GAME.TIMER_INTERVAL / 1000;
+
+            if (this.timeRemaining <= 0) {
+                this.timeRemaining = 0;
+                this.endGame();
+            }
+
+            this._emitTimerUpdate();
+        }, CONFIG.GAME.TIMER_INTERVAL);
+    }
+
+    /**
+     * Register a click during gameplay
+     */
+    registerClick() {
+        if (this.state !== GAME_STATES.PLAYING) {
+            return false;
+        }
+
+        this.clicks++;
+        this._emitClickUpdate();
+        return true;
+    }
+
+    /**
+     * End the game
+     */
+    endGame() {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+
+        this.state = GAME_STATES.FINISHED;
+        this._emitStateChange();
+        
+        if (this.onGameEnd) {
+            this.onGameEnd(this.clicks);
+        }
+    }
+
+    /**
+     * Reset game to initial state
+     */
+    reset() {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+        }
+        if (this.countdownInterval) {
+            clearInterval(this.countdownInterval);
+        }
+
+        this.state = GAME_STATES.IDLE;
+        this.clicks = 0;
+        this.timeRemaining = 0;
+        this.countdownValue = CONFIG.GAME.COUNTDOWN_START;
+        this.timerInterval = null;
+        this.countdownInterval = null;
+        
+        this._emitStateChange();
+    }
+
+    /**
+     * Get current game statistics
+     */
+    getStats() {
+        return {
+            state: this.state,
+            clicks: this.clicks,
+            timeRemaining: this.timeRemaining,
+            countdownValue: this.countdownValue
+        };
+    }
+
+    // Event emitters
+    _emitStateChange() {
+        if (this.onStateChange) {
+            this.onStateChange(this.state);
+        }
+    }
+
+    _emitClickUpdate() {
+        if (this.onClickUpdate) {
+            this.onClickUpdate(this.clicks);
+        }
+    }
+
+    _emitTimerUpdate() {
+        if (this.onTimerUpdate) {
+            this.onTimerUpdate(this.timeRemaining);
+        }
+    }
+
+    _emitCountdownUpdate() {
+        if (this.onCountdownUpdate) {
+            this.onCountdownUpdate(this.countdownValue);
+        }
+    }
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Understanding the GameEngine</h2>
+
+                    <h3>State Management</h3>
+                    <p>The engine maintains four possible states:</p>
+                    <ul>
+                        <li><code>IDLE</code> - Waiting to start, initial state</li>
+                        <li><code>COUNTDOWN</code> - 3-2-1 countdown before gameplay</li>
+                        <li><code>PLAYING</code> - Active gameplay, accepting clicks</li>
+                        <li><code>FINISHED</code> - Game ended, showing results</li>
+                    </ul>
+
+                    <h3>Key Methods</h3>
+
+                    <h4>1. startCountdown()</h4>
+                    <p>Initiates the pre-game countdown:</p>
+                    <ul>
+                        <li>Validates game is in IDLE state</li>
+                        <li>Sets state to COUNTDOWN</li>
+                        <li>Counts down from 3 to 0</li>
+                        <li>Automatically starts gameplay when countdown reaches 0</li>
+                    </ul>
+
+                    <h4>2. startGameplay()</h4>
+                    <p>Begins the actual game:</p>
+                    <ul>
+                        <li>Sets state to PLAYING</li>
+                        <li>Resets clicks to 0</li>
+                        <li>Starts timer counting down from 10 seconds</li>
+                        <li>Updates every 100ms for smooth display</li>
+                    </ul>
+
+                    <h4>3. registerClick()</h4>
+                    <p>Records player clicks:</p>
+                    <ul>
+                        <li>Only accepts clicks during PLAYING state</li>
+                        <li>Increments click counter</li>
+                        <li>Emits event for UI update</li>
+                        <li>Returns true if click registered, false otherwise</li>
+                    </ul>
+
+                    <h4>4. endGame()</h4>
+                    <p>Terminates the game:</p>
+                    <ul>
+                        <li>Clears timer interval</li>
+                        <li>Sets state to FINISHED</li>
+                        <li>Triggers onGameEnd callback with final score</li>
+                    </ul>
+
+                    <h3>Event-Driven Architecture</h3>
+                    <p>The GameEngine uses callback functions for loose coupling:</p>
+                    <pre><code>// Set up event handlers
+gameEngine.onStateChange = (state) => {
+    console.log('State changed to:', state);
+};
+
+gameEngine.onClickUpdate = (clicks) => {
+    console.log('Clicks:', clicks);
+};
+
+gameEngine.onTimerUpdate = (timeRemaining) => {
+    console.log('Time:', timeRemaining);
+};
+
+gameEngine.onGameEnd = (finalScore) => {
+    console.log('Game ended with score:', finalScore);
+};</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>GameEngine is complete. This module handles all game logic independently and communicates with other modules through events.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('web3-service')">Previous: Web3 Service</button>
+                        <button class="btn" onclick="loadModule('ui-controller')">Next: UI Controller</button>
+                    </div>
+                `,
+                'ui-controller': `
+                    <h1>Module 5: UI Controller</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create a UI controller that manages all DOM manipulation and visual updates. This module abstracts DOM operations from business logic and provides a clean interface for updating the user interface.</p>
+                    </div>
+
+                    <h2>UI Controller Responsibilities</h2>
+                    <ul>
+                        <li><strong>DOM Manipulation</strong> - Update page elements efficiently</li>
+                        <li><strong>Visual Feedback</strong> - Display alerts, animations, state changes</li>
+                        <li><strong>Element Caching</strong> - Store references to frequently accessed DOM elements</li>
+                        <li><strong>Event Binding</strong> - Attach event listeners to interactive elements</li>
+                    </ul>
+
+                    <h2>Step 1: Open UIController File</h2>
+                    <p>Navigate to <code>js/UIController.js</code> in your editor.</p>
+
+                    <h2>Step 2: Add UIController Code</h2>
+                    <pre><code>/**
+ * UIController - Handles all DOM manipulation and UI updates
+ * @module UIController
+ */
+
+import { ALERT_TYPES, GAME_STATES, CONFIG } from './config.js';
+
+export class UIController {
+    constructor() {
+        // Cache DOM elements
+        this.elements = {
+            connectBtn: document.getElementById('connectBtn'),
+            walletAddress: document.getElementById('walletAddress'),
+            walletInfo: document.getElementById('walletInfo'),
+            startBtn: document.getElementById('startBtn'),
+            clickArea: document.getElementById('clickArea'),
+            clickCount: document.getElementById('clickCount'),
+            timer: document.getElementById('timer'),
+            countdown: document.getElementById('countdown'),
+            bestScore: document.getElementById('bestScore'),
+            totalGames: document.getElementById('totalGames'),
+            totalClicks: document.getElementById('totalClicks'),
+            onChainRecords: document.getElementById('onChainRecords'),
+            alertContainer: document.getElementById('alertContainer')
+        };
+    }
+
+    /**
+     * Update wallet connection UI
+     */
+    updateWalletUI(connected, address = '') {
+        if (connected) {
+            this.elements.connectBtn.textContent = 'Connected';
+            this.elements.connectBtn.disabled = true;
+            this.elements.connectBtn.classList.add('connected');
+            this.elements.walletAddress.textContent = address;
+            this.elements.walletInfo.style.display = 'block';
+            this.elements.startBtn.disabled = false;
+        } else {
+            this.elements.connectBtn.textContent = 'Connect Wallet';
+            this.elements.connectBtn.disabled = false;
+            this.elements.connectBtn.classList.remove('connected');
+            this.elements.walletInfo.style.display = 'none';
+            this.elements.startBtn.disabled = true;
+        }
+    }
+
+    /**
+     * Update click count display
+     */
+    updateClickCount(clicks) {
+        this.elements.clickCount.textContent = clicks;
+    }
+
+    /**
+     * Update timer display
+     */
+    updateTimer(timeRemaining) {
+        const displayTime = Math.max(0, timeRemaining).toFixed(1);
+        this.elements.timer.textContent = displayTime;
+
+        // Visual feedback based on time remaining
+        this.elements.timer.classList.remove('warning', 'danger');
+        
+        if (timeRemaining <= CONFIG.GAME.DANGER_THRESHOLD) {
+            this.elements.timer.classList.add('danger');
+        } else if (timeRemaining <= CONFIG.GAME.WARNING_THRESHOLD) {
+            this.elements.timer.classList.add('warning');
+        }
+    }
+
+    /**
+     * Update countdown display
+     */
+    updateCountdown(value, show = true) {
+        this.elements.countdown.textContent = value;
+        this.elements.countdown.style.display = show ? 'flex' : 'none';
+    }
+
+    /**
+     * Update game state UI
+     */
+    updateGameState(state) {
+        switch (state) {
+            case GAME_STATES.IDLE:
+                this.elements.startBtn.disabled = false;
+                this.elements.startBtn.textContent = 'Start Game';
+                this.elements.clickArea.classList.remove('active');
+                this.updateCountdown(CONFIG.GAME.COUNTDOWN_START, false);
+                break;
+
+            case GAME_STATES.COUNTDOWN:
+                this.elements.startBtn.disabled = true;
+                this.elements.clickArea.classList.remove('active');
+                break;
+
+            case GAME_STATES.PLAYING:
+                this.elements.startBtn.disabled = true;
+                this.elements.clickArea.classList.add('active');
+                this.updateCountdown(0, false);
+                break;
+
+            case GAME_STATES.FINISHED:
+                this.elements.startBtn.disabled = false;
+                this.elements.startBtn.textContent = 'Play Again';
+                this.elements.clickArea.classList.remove('active');
+                break;
+        }
+    }
+
+    /**
+     * Update statistics display
+     */
+    updateStats(stats) {
+        if (stats.bestScore !== undefined) {
+            this.elements.bestScore.textContent = stats.bestScore;
+        }
+        if (stats.totalGames !== undefined) {
+            this.elements.totalGames.textContent = stats.totalGames;
+        }
+        if (stats.totalClicks !== undefined) {
+            this.elements.totalClicks.textContent = stats.totalClicks;
+        }
+        if (stats.onChainRecords !== undefined) {
+            this.elements.onChainRecords.textContent = stats.onChainRecords;
+        }
+    }
+
+    /**
+     * Show alert message
+     */
+    showAlert(message, type = ALERT_TYPES.INFO) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = \`alert alert--\${type}\`;
+        alertDiv.textContent = message;
+
+        this.elements.alertContainer.appendChild(alertDiv);
+
+        // Animate in
+        setTimeout(() => alertDiv.classList.add('show'), 10);
+
+        // Auto remove
+        setTimeout(() => {
+            alertDiv.classList.remove('show');
+            setTimeout(() => alertDiv.remove(), 300);
+        }, CONFIG.ALERT.DURATION);
+    }
+
+    /**
+     * Show loading state
+     */
+    showLoading(button, loading = true) {
+        if (loading) {
+            button.disabled = true;
+            button.dataset.originalText = button.textContent;
+            button.textContent = 'Loading...';
+            button.classList.add('loading');
+        } else {
+            button.disabled = false;
+            button.textContent = button.dataset.originalText || button.textContent;
+            button.classList.remove('loading');
+        }
+    }
+
+    /**
+     * Bind event listeners
+     */
+    bindConnectButton(handler) {
+        this.elements.connectBtn.addEventListener('click', handler);
+    }
+
+    bindStartButton(handler) {
+        this.elements.startBtn.addEventListener('click', handler);
+    }
+
+    bindClickArea(handler) {
+        this.elements.clickArea.addEventListener('click', handler);
+    }
+
+    /**
+     * Add click animation
+     */
+    animateClick(event) {
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        ripple.style.left = event.offsetX + 'px';
+        ripple.style.top = event.offsetY + 'px';
+        
+        this.elements.clickArea.appendChild(ripple);
+        
+        setTimeout(() => ripple.remove(), 600);
+    }
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Understanding the UIController</h2>
+
+                    <h3>DOM Element Caching</h3>
+                    <p>The constructor caches all frequently accessed DOM elements to improve performance:</p>
+                    <ul>
+                        <li>Avoid repeated <code>getElementById</code> calls</li>
+                        <li>Store references in a centralized object</li>
+                        <li>Faster access during game updates</li>
+                    </ul>
+
+                    <h3>Key Update Methods</h3>
+
+                    <h4>1. updateWalletUI()</h4>
+                    <p>Handles wallet connection state:</p>
+                    <ul>
+                        <li>Updates connect button text and state</li>
+                        <li>Shows/hides wallet address display</li>
+                        <li>Enables/disables game start button</li>
+                    </ul>
+
+                    <h4>2. updateTimer()</h4>
+                    <p>Updates timer with visual feedback:</p>
+                    <ul>
+                        <li>Displays time with 1 decimal place</li>
+                        <li>Adds 'warning' class at 6 seconds (yellow)</li>
+                        <li>Adds 'danger' class at 3 seconds (red)</li>
+                    </ul>
+
+                    <h4>3. updateGameState()</h4>
+                    <p>Updates UI based on game state:</p>
+                    <ul>
+                        <li>IDLE - Enable start button, deactivate click area</li>
+                        <li>COUNTDOWN - Disable buttons, show countdown</li>
+                        <li>PLAYING - Activate click area, hide countdown</li>
+                        <li>FINISHED - Enable play again, show results</li>
+                    </ul>
+
+                    <h4>4. showAlert()</h4>
+                    <p>Displays temporary notifications:</p>
+                    <ul>
+                        <li>Creates alert element dynamically</li>
+                        <li>Applies type-based styling (success, error, warning, info)</li>
+                        <li>Animates in and auto-removes after 5 seconds</li>
+                    </ul>
+
+                    <h3>Event Binding</h3>
+                    <p>The controller provides methods to bind event handlers:</p>
+                    <pre><code>// Usage example
+uiController.bindConnectButton(async () => {
+    // Handle connect button click
+});
+
+uiController.bindStartButton(() => {
+    // Handle start button click
+});
+
+uiController.bindClickArea((event) => {
+    // Handle click area clicks
+    uiController.animateClick(event);
+});</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>UIController is complete. This module provides a clean abstraction for all UI operations and will be used by the main app to update the interface.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('game-engine')">Previous: Game Engine</button>
+                        <button class="btn" onclick="loadModule('main-app')">Next: Main App</button>
+                    </div>
+                `,
+                'main-app': `
+                    <h1>Module 6: Main Application</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create the main application orchestrator that ties together all modules (Web3Service, GameEngine, UIController). This is where all the pieces come together to create the complete application.</p>
+                    </div>
+
+                    <h2>Main App Responsibilities</h2>
+                    <ul>
+                        <li><strong>Module Initialization</strong> - Create instances of all services</li>
+                        <li><strong>Event Coordination</strong> - Connect events between modules</li>
+                        <li><strong>Flow Control</strong> - Orchestrate the game flow</li>
+                        <li><strong>State Synchronization</strong> - Keep UI and game state in sync</li>
+                    </ul>
+
+                    <h2>Step 1: Open Main App File</h2>
+                    <p>Navigate to <code>js/app.js</code> in your editor.</p>
+
+                    <h2>Step 2: Add Main App Code</h2>
+                    <pre><code>/**
+ * Main Application - Orchestrates all modules
+ * @module app
+ */
+
+import { Web3Service } from './Web3Service.js';
+import { GameEngine } from './GameEngine.js';
+import { UIController } from './UIController.js';
+import { ALERT_TYPES, CONFIG } from './config.js';
+
+class ClickerGameApp {
+    constructor() {
+        this.web3Service = new Web3Service();
+        this.gameEngine = new GameEngine();
+        this.uiController = new UIController();
+        this.isDemoMode = false;
+        this.localStats = this.loadLocalStats();
+    }
+
+    /**
+     * Initialize the application
+     */
+    async init() {
+        console.log('Initializing Clicker Game...');
+        
+        // Set up event handlers
+        this.setupGameEngineEvents();
+        this.setupUIEvents();
+        
+        // Initialize stats display
+        this.updateStatsDisplay();
+        
+        console.log('Clicker Game ready!');
+    }
+
+    /**
+     * Set up game engine event handlers
+     */
+    setupGameEngineEvents() {
+        this.gameEngine.onStateChange = (state) => {
+            this.uiController.updateGameState(state);
+        };
+
+        this.gameEngine.onClickUpdate = (clicks) => {
+            this.uiController.updateClickCount(clicks);
+        };
+
+        this.gameEngine.onTimerUpdate = (timeRemaining) => {
+            this.uiController.updateTimer(timeRemaining);
+        };
+
+        this.gameEngine.onCountdownUpdate = (value) => {
+            this.uiController.updateCountdown(value, true);
+        };
+
+        this.gameEngine.onGameEnd = async (finalScore) => {
+            await this.handleGameEnd(finalScore);
+        };
+    }
+
+    /**
+     * Set up UI event handlers
+     */
+    setupUIEvents() {
+        this.uiController.bindConnectButton(async () => {
+            await this.handleConnect();
+        });
+
+        this.uiController.bindStartButton(() => {
+            this.handleStartGame();
+        });
+
+        this.uiController.bindClickArea((event) => {
+            const registered = this.gameEngine.registerClick();
+            if (registered) {
+                this.uiController.animateClick(event);
+            }
+        });
+    }
+
+    /**
+     * Handle wallet connection
+     */
+    async handleConnect() {
+        try {
+            this.uiController.showLoading(this.uiController.elements.connectBtn, true);
+            
+            const result = await this.web3Service.connect();
+            const formattedAddress = this.web3Service.formatAddress();
+            
+            this.uiController.updateWalletUI(true, formattedAddress);
+            this.uiController.showAlert('Wallet connected successfully!', ALERT_TYPES.SUCCESS);
+            
+            this.isDemoMode = false;
+            await this.loadBlockchainStats();
+            
+        } catch (error) {
+            console.error('Connection error:', error);
+            this.uiController.showAlert('Failed to connect wallet. Using demo mode.', ALERT_TYPES.WARNING);
+            this.enableDemoMode();
+        } finally {
+            this.uiController.showLoading(this.uiController.elements.connectBtn, false);
+        }
+    }
+
+    /**
+     * Handle game start
+     */
+    handleStartGame() {
+        this.gameEngine.reset();
+        this.gameEngine.startCountdown();
+    }
+
+    /**
+     * Handle game end
+     */
+    async handleGameEnd(finalScore) {
+        console.log('Game ended with score:', finalScore);
+        
+        // Update local stats
+        this.updateLocalStats(finalScore);
+        
+        // Try to submit to blockchain
+        if (!this.isDemoMode && this.web3Service.isConnected) {
+            try {
+                this.uiController.showAlert('Submitting score to blockchain...', ALERT_TYPES.INFO);
+                
+                const result = await this.web3Service.submitScore(finalScore);
+                
+                this.uiController.showAlert(
+                    \`Score submitted! Tx: \${result.transactionHash.substring(0, 10)}...\`,
+                    ALERT_TYPES.SUCCESS
+                );
+                
+                await this.loadBlockchainStats();
+                
+            } catch (error) {
+                console.error('Blockchain submission error:', error);
+                this.uiController.showAlert(
+                    'Failed to submit to blockchain. Score saved locally.',
+                    ALERT_TYPES.WARNING
+                );
+            }
+        } else {
+            this.uiController.showAlert(
+                \`Game Over! Score: \${finalScore} (Demo Mode - Not submitted to blockchain)\`,
+                ALERT_TYPES.INFO
+            );
+        }
+        
+        this.updateStatsDisplay();
+    }
+
+    /**
+     * Enable demo mode (no wallet)
+     */
+    enableDemoMode() {
+        this.isDemoMode = true;
+        this.uiController.updateWalletUI(false);
+        this.uiController.elements.startBtn.disabled = false;
+        this.uiController.showAlert('Demo mode enabled. Scores will be saved locally only.', ALERT_TYPES.INFO);
+    }
+
+    /**
+     * Load statistics from blockchain
+     */
+    async loadBlockchainStats() {
+        try {
+            const stats = await this.web3Service.getPlayerStats();
+            this.localStats.onChainRecords = stats.totalGames;
+            this.updateStatsDisplay();
+        } catch (error) {
+            console.error('Failed to load blockchain stats:', error);
+        }
+    }
+
+    /**
+     * Update local statistics
+     */
+    updateLocalStats(score) {
+        this.localStats.totalGames++;
+        this.localStats.totalClicks += score;
+        
+        if (score > this.localStats.bestScore) {
+            this.localStats.bestScore = score;
+        }
+        
+        this.saveLocalStats();
+    }
+
+    /**
+     * Update statistics display
+     */
+    updateStatsDisplay() {
+        this.uiController.updateStats({
+            bestScore: this.localStats.bestScore,
+            totalGames: this.localStats.totalGames,
+            totalClicks: this.localStats.totalClicks,
+            onChainRecords: this.localStats.onChainRecords
+        });
+    }
+
+    /**
+     * Load stats from localStorage
+     */
+    loadLocalStats() {
+        const stored = localStorage.getItem(CONFIG.STORAGE_KEYS.PLAYER_STATS);
+        if (stored) {
+            return JSON.parse(stored);
+        }
+        return {
+            bestScore: 0,
+            totalGames: 0,
+            totalClicks: 0,
+            onChainRecords: 0
+        };
+    }
+
+    /**
+     * Save stats to localStorage
+     */
+    saveLocalStats() {
+        localStorage.setItem(
+            CONFIG.STORAGE_KEYS.PLAYER_STATS,
+            JSON.stringify(this.localStats)
+        );
+    }
+}
+
+// Initialize app when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        const app = new ClickerGameApp();
+        app.init();
+    });
+} else {
+    const app = new ClickerGameApp();
+    app.init();
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Understanding the Main App</h2>
+
+                    <h3>Application Architecture</h3>
+                    <p>The app follows a clear separation of concerns:</p>
+                    <div class="architecture">
+┌─────────────────────────────────────┐
+│         ClickerGameApp              │
+│         (Orchestrator)              │
+└──────────┬──────────────────┬───────┘
+           │                  │
+     ┌─────▼─────┐      ┌────▼────────┐
+     │  GameEngine│      │ UIController│
+     │  (Logic)   │      │  (View)     │
+     └────────────┘      └─────────────┘
+           │
+     ┌─────▼──────┐
+     │ Web3Service│
+     │ (Blockchain)│
+     └────────────┘
+                    </div>
+
+                    <h3>Key Flow: Connect Wallet</h3>
+                    <ol>
+                        <li>User clicks "Connect Wallet"</li>
+                        <li>App calls <code>web3Service.connect()</code></li>
+                        <li>MetaMask prompts user for approval</li>
+                        <li>On success: Update UI, load blockchain stats</li>
+                        <li>On failure: Enable demo mode with local storage</li>
+                    </ol>
+
+                    <h3>Key Flow: Play Game</h3>
+                    <ol>
+                        <li>User clicks "Start Game"</li>
+                        <li>App calls <code>gameEngine.reset()</code> then <code>gameEngine.startCountdown()</code></li>
+                        <li>GameEngine emits countdown updates → UI shows 3-2-1</li>
+                        <li>GameEngine automatically starts gameplay</li>
+                        <li>User clicks → GameEngine registers clicks → UI updates count</li>
+                        <li>Timer reaches 0 → GameEngine emits onGameEnd</li>
+                        <li>App submits score to blockchain (if connected)</li>
+                        <li>Update local and blockchain statistics</li>
+                    </ol>
+
+                    <h3>Demo Mode</h3>
+                    <p>The app includes a fallback demo mode:</p>
+                    <ul>
+                        <li>Activates if wallet connection fails</li>
+                        <li>Game works fully with local storage</li>
+                        <li>Scores saved to localStorage instead of blockchain</li>
+                        <li>Allows users to try the game without MetaMask</li>
+                    </ul>
+
+                    <h3>State Synchronization</h3>
+                    <p>The app keeps different parts synchronized:</p>
+                    <pre><code>// GameEngine events → UI updates
+gameEngine.onClickUpdate = (clicks) => {
+    uiController.updateClickCount(clicks);
+};
+
+// GameEngine events → Blockchain submission
+gameEngine.onGameEnd = async (finalScore) => {
+    await web3Service.submitScore(finalScore);
+    await loadBlockchainStats();
+};</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>Main application is complete. This orchestrator connects all modules and manages the complete application flow.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('ui-controller')">Previous: UI Controller</button>
+                        <button class="btn" onclick="loadModule('styling')">Next: Styling</button>
+                    </div>
+                `,
+                'intro': `
+                    <h1>Introduction</h1>
+                    <p>Welcome to this comprehensive lab manual. In this guide, you'll learn how to build a <strong>professional, modular blockchain clicker game</strong> from scratch. You'll create a production-ready Web3 application using modern software architecture patterns.</p>
+
+                    <div class="info-box info">
+                        <strong>What Makes This Project Special</strong>
+                        <ul style="margin: 12px 0 0 20px;">
+                            <li><strong>Modular Architecture</strong> - Separation of concerns using ES6 modules</li>
+                            <li><strong>Smart Contract Integration</strong> - Store game scores permanently on Ethereum Sepolia testnet</li>
+                            <li><strong>Professional UI/UX</strong> - Clean, minimalist design with BEM CSS methodology</li>
+                            <li><strong>Industry-Standard Patterns</strong> - Service layer, event-driven architecture, state management</li>
+                            <li><strong>MetaMask Integration</strong> - Seamless wallet connection and automatic network switching</li>
+                        </ul>
+                    </div>
+
+                    <h3>Learning Outcomes</h3>
+                    <p>After completing this lab, you will be able to:</p>
+                    <ul>
+                        <li>Master modular JavaScript architecture for scalable applications</li>
+                        <li>Understand Web3 integration patterns and blockchain interactions</li>
+                        <li>Deploy and interact with Ethereum smart contracts</li>
+                        <li>Build production-ready blockchain applications</li>
+                        <li>Implement professional UI/UX patterns following industry standards</li>
+                    </ul>
+
+                    <div class="nav-buttons">
+                        <button class="btn" onclick="loadModule('smart-contract')">Start: Module 1 Smart Contract</button>
+                    </div>
+                `,
+                'styling': `
+                    <h1>Module 7: CSS Styling</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create professional, modular CSS using BEM methodology and CSS custom properties. This stylesheet provides a clean, responsive design with smooth animations and visual feedback.</p>
+                    </div>
+
+                    <h2>Step 1: Open Styles File</h2>
+                    <p>Navigate to <code>css/styles.css</code> in your editor.</p>
+
+                    <h2>Step 2: Add CSS Code</h2>
+                    <p>Due to the length of the CSS file, I'll show the key sections. Copy each section into your styles.css file:</p>
+
+                    <h3>CSS Custom Properties (Design Tokens)</h3>
+                    <pre><code>:root {
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-secondary: #cbd5e1;
+}</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>Complete CSS Structure</h3>
+                    <p>The complete CSS file from your project includes:</p>
+                    <ul>
+                        <li>CSS Reset and Base Styles</li>
+                        <li>Design Tokens (CSS Variables)</li>
+                        <li>Layout Components (container, header, game area)</li>
+                        <li>Button Styles with States</li>
+                        <li>Alert System</li>
+                        <li>Timer and Countdown Animations</li>
+                        <li>Statistics Cards</li>
+                        <li>Click Ripple Effect</li>
+                        <li>Responsive Media Queries</li>
+                    </ul>
+
+                    <div class="info-box warning">
+                        <strong>Note</strong>
+                        <p>Copy the complete styles.css file from your modular project located at <code>/Users/shantanuswami/Downloads/clicker/css/styles.css</code></p>
+                    </div>
+
+                    <h2>BEM Methodology</h2>
+                    <p>The CSS follows BEM (Block Element Modifier) naming:</p>
+                    <pre><code>/* Block */
+.game-area { }
+
+/* Element */
+.game-area__timer { }
+.game-area__click-zone { }
+
+/* Modifier */
+.game-area--active { }
+.timer--warning { }
+.timer--danger { }</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>Key Features</h3>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h4>CSS Custom Properties</h4>
+                            <p>Centralized color and spacing values for easy theming</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>Responsive Design</h4>
+                            <p>Mobile-first approach with breakpoints for all devices</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>Smooth Animations</h4>
+                            <p>CSS transitions for hover states and click feedback</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>Accessibility</h4>
+                            <p>High contrast ratios and keyboard-friendly focus states</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>Styling is complete. The CSS provides a professional, responsive design with smooth animations.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('main-app')">Previous: Main App</button>
+                        <button class="btn" onclick="loadModule('html-structure')">Next: HTML Structure</button>
+                    </div>
+                `,
+                'html-structure': `
+                    <h1>Module 8: HTML Structure</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Create clean, semantic HTML that serves as the foundation for the application. The HTML uses ES6 module imports and minimal markup for maximum maintainability.</p>
+                    </div>
+
+                    <h2>Step 1: Open index.html</h2>
+                    <p>Navigate to <code>index.html</code> in your project root.</p>
+
+                    <h2>Step 2: Add HTML Structure</h2>
+                    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Blockchain Clicker Challenge&lt;/title&gt;
+    &lt;link rel="stylesheet" href="css/styles.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;!-- Header --&gt;
+    &lt;header class="header"&gt;
+        &lt;h1&gt;Blockchain Clicker Challenge&lt;/h1&gt;
+        &lt;p&gt;Click as fast as you can in 10 seconds!&lt;/p&gt;
+    &lt;/header&gt;
+
+    &lt;!-- Main Container --&gt;
+    &lt;main class="container"&gt;
+        &lt;!-- Wallet Section --&gt;
+        &lt;section class="wallet-section"&gt;
+            &lt;button id="connectBtn" class="btn btn--primary"&gt;
+                Connect Wallet
+            &lt;/button&gt;
+            &lt;div id="walletInfo" class="wallet-info" style="display: none;"&gt;
+                &lt;span class="wallet-label"&gt;Connected:&lt;/span&gt;
+                &lt;span id="walletAddress" class="wallet-address"&gt;&lt;/span&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;!-- Game Area --&gt;
+        &lt;section class="game-area"&gt;
+            &lt;div class="timer-section"&gt;
+                &lt;div class="timer" id="timer"&gt;10.0&lt;/div&gt;
+                &lt;div class="timer-label"&gt;seconds remaining&lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div id="countdown" class="countdown"&gt;3&lt;/div&gt;
+
+            &lt;button id="startBtn" class="btn btn--large btn--success" disabled&gt;
+                Start Game
+            &lt;/button&gt;
+
+            &lt;div id="clickArea" class="click-area"&gt;
+                &lt;div class="click-prompt"&gt;Click Here!&lt;/div&gt;
+                &lt;div class="click-count"&gt;
+                    &lt;span id="clickCount"&gt;0&lt;/span&gt;
+                    &lt;span class="click-label"&gt;clicks&lt;/span&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;!-- Statistics --&gt;
+        &lt;section class="stats-section"&gt;
+            &lt;h2&gt;Your Statistics&lt;/h2&gt;
+            &lt;div class="stats-grid"&gt;
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-value" id="bestScore"&gt;0&lt;/div&gt;
+                    &lt;div class="stat-label"&gt;Best Score&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-value" id="totalGames"&gt;0&lt;/div&gt;
+                    &lt;div class="stat-label"&gt;Total Games&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-value" id="totalClicks"&gt;0&lt;/div&gt;
+                    &lt;div class="stat-label"&gt;Total Clicks&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-value" id="onChainRecords"&gt;0&lt;/div&gt;
+                    &lt;div class="stat-label"&gt;On-Chain Records&lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+
+    &lt;!-- Alert Container --&gt;
+    &lt;div id="alertContainer" class="alert-container"&gt;&lt;/div&gt;
+
+    &lt;!-- Load ethers.js from CDN --&gt;
+    &lt;script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"&gt;&lt;/script&gt;
+    
+    &lt;!-- Load app as ES6 module --&gt;
+    &lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>HTML Structure Explained</h2>
+
+                    <h3>Semantic Elements</h3>
+                    <ul>
+                        <li><code>&lt;header&gt;</code> - Page title and description</li>
+                        <li><code>&lt;main&gt;</code> - Primary application content</li>
+                        <li><code>&lt;section&gt;</code> - Logical content divisions</li>
+                    </ul>
+
+                    <h3>Key Sections</h3>
+
+                    <h4>1. Wallet Section</h4>
+                    <p>Connect button and wallet address display:</p>
+                    <ul>
+                        <li><code>connectBtn</code> - Triggers wallet connection</li>
+                        <li><code>walletInfo</code> - Shows connected address</li>
+                    </ul>
+
+                    <h4>2. Game Area</h4>
+                    <p>Main gameplay interface:</p>
+                    <ul>
+                        <li><code>timer</code> - Displays remaining time</li>
+                        <li><code>countdown</code> - Shows 3-2-1 countdown</li>
+                        <li><code>startBtn</code> - Initiates game</li>
+                        <li><code>clickArea</code> - Active clicking zone</li>
+                    </ul>
+
+                    <h4>3. Statistics Section</h4>
+                    <p>Player performance metrics:</p>
+                    <ul>
+                        <li><code>bestScore</code> - Highest score achieved</li>
+                        <li><code>totalGames</code> - Number of games played</li>
+                        <li><code>totalClicks</code> - Cumulative clicks</li>
+                        <li><code>onChainRecords</code> - Blockchain-stored games</li>
+                    </ul>
+
+                    <h3>ES6 Module Loading</h3>
+                    <p>The HTML uses modern module syntax:</p>
+                    <pre><code>&lt;!-- Load as ES6 module --&gt;
+&lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <div class="info-box warning">
+                        <strong>Important</strong>
+                        <p>ES6 modules require a web server to work. You cannot open the HTML file directly. Use a local server like <code>http-server</code> or Live Server extension.</p>
+                    </div>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>HTML structure is complete. You now have all code modules ready for deployment and testing.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('styling')">Previous: Styling</button>
+                        <button class="btn" onclick="loadModule('deployment')">Next: Deployment</button>
+                    </div>
+                `,
+                'deployment': `
+                    <h1>Deployment Guide</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Deploy your smart contract to Sepolia testnet and host your application online. This guide covers contract deployment using Remix IDE and frontend hosting options.</p>
+                    </div>
+
+                    <h2>Part 1: Deploy Smart Contract</h2>
+
+                    <h3>Step 1: Get Sepolia Test ETH</h3>
+                    <ol>
+                        <li>Install MetaMask browser extension</li>
+                        <li>Create a wallet or import existing one</li>
+                        <li>Switch network to "Sepolia Test Network"</li>
+                        <li>Visit Sepolia faucet: <code>https://sepoliafaucet.com</code></li>
+                        <li>Request test ETH (may require Alchemy account)</li>
+                    </ol>
+
+                    <h3>Step 2: Deploy with Remix IDE</h3>
+                    <ol>
+                        <li>Visit <code>https://remix.ethereum.org</code></li>
+                        <li>Create new file: <code>SimpleClickerScores.sol</code></li>
+                        <li>Copy-paste your smart contract code</li>
+                        <li>Click "Compile" tab → Select compiler 0.8.20</li>
+                        <li>Click "Compile SimpleClickerScores.sol"</li>
+                        <li>Go to "Deploy & Run" tab</li>
+                        <li>Select "Injected Provider - MetaMask" as environment</li>
+                        <li>Ensure Sepolia network is selected in MetaMask</li>
+                        <li>Click "Deploy" button</li>
+                        <li>Confirm transaction in MetaMask</li>
+                        <li>Wait for deployment (15-30 seconds)</li>
+                        <li>Copy deployed contract address</li>
+                    </ol>
+
+                    <h3>Step 3: Update Configuration</h3>
+                    <p>Update <code>js/config.js</code> with your contract address:</p>
+                    <pre><code>export const CONFIG = {
+    CONTRACT_ADDRESS: "0xYOUR_DEPLOYED_CONTRACT_ADDRESS",
+    // ... rest of config
+};</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Part 2: Deploy Frontend</h2>
+
+                    <h3>Option 1: GitHub Pages (Free)</h3>
+                    <ol>
+                        <li>Create GitHub repository</li>
+                        <li>Push your code to repository</li>
+                        <li>Go to repository Settings → Pages</li>
+                        <li>Select branch (main) and root folder</li>
+                        <li>Click Save</li>
+                        <li>Wait 2-3 minutes for deployment</li>
+                        <li>Access at: <code>https://username.github.io/repo-name</code></li>
+                    </ol>
+
+                    <h3>Option 2: Vercel (Free, Faster)</h3>
+                    <ol>
+                        <li>Visit <code>https://vercel.com</code></li>
+                        <li>Sign up with GitHub</li>
+                        <li>Click "New Project"</li>
+                        <li>Import your repository</li>
+                        <li>Configure: Framework Preset = Other</li>
+                        <li>Click "Deploy"</li>
+                        <li>Wait 30 seconds</li>
+                        <li>Access at provided URL</li>
+                    </ol>
+
+                    <h3>Option 3: Netlify (Free)</h3>
+                    <ol>
+                        <li>Visit <code>https://netlify.com</code></li>
+                        <li>Drag and drop your project folder</li>
+                        <li>Wait for deployment</li>
+                        <li>Access at provided URL</li>
+                    </ol>
+
+                    <h2>Testing Deployment</h2>
+                    <ol>
+                        <li>Open deployed URL</li>
+                        <li>Click "Connect Wallet"</li>
+                        <li>Approve MetaMask connection</li>
+                        <li>Ensure Sepolia network is selected</li>
+                        <li>Click "Start Game"</li>
+                        <li>Play game and submit score</li>
+                        <li>Verify transaction on Sepolia Etherscan</li>
+                    </ol>
+
+                    <div class="info-box warning">
+                        <strong>Common Issues</strong>
+                        <ul style="margin: 12px 0 0 20px;">
+                            <li><strong>CORS Errors</strong> - Use proper hosting (not file://) </li>
+                            <li><strong>Module not found</strong> - Check file paths and case sensitivity</li>
+                            <li><strong>Transaction fails</strong> - Ensure sufficient test ETH</li>
+                            <li><strong>Wrong network</strong> - Verify MetaMask is on Sepolia</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-box success">
+                        <strong>Checkpoint</strong>
+                        <p>Your application is now deployed! Users can connect their wallets and play the game with blockchain score storage.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('html-structure')">Previous: HTML Structure</button>
+                        <button class="btn" onclick="loadModule('testing')">Next: Testing</button>
+                    </div>
+                `,
+                'testing': `
+                    <h1>Testing Guide</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Objective</strong>
+                        <p>Test your application thoroughly to ensure all features work correctly. This guide covers manual testing, edge cases, and verification procedures.</p>
+                    </div>
+
+                    <h2>Testing Checklist</h2>
+
+                    <h3>1. Wallet Connection Tests</h3>
+                    <ul class="checklist">
+                        <li>Click "Connect Wallet" with MetaMask installed</li>
+                        <li>Approve connection in MetaMask popup</li>
+                        <li>Verify wallet address displays correctly</li>
+                        <li>Verify "Start Game" button becomes enabled</li>
+                        <li>Test with no MetaMask (should enable demo mode)</li>
+                        <li>Test canceling MetaMask connection</li>
+                        <li>Test switching accounts in MetaMask</li>
+                    </ul>
+
+                    <h3>2. Network Switching Tests</h3>
+                    <ul class="checklist">
+                        <li>Connect on wrong network (Mainnet, Polygon, etc.)</li>
+                        <li>Verify automatic network switch prompt</li>
+                        <li>Approve network switch to Sepolia</li>
+                        <li>Test if Sepolia not in MetaMask (should add it)</li>
+                    </ul>
+
+                    <h3>3. Game Mechanics Tests</h3>
+                    <ul class="checklist">
+                        <li>Click "Start Game" button</li>
+                        <li>Verify 3-2-1 countdown displays</li>
+                        <li>Verify countdown has proper timing (1 sec per number)</li>
+                        <li>Verify timer starts at 10.0 seconds</li>
+                        <li>Click rapidly in click area</li>
+                        <li>Verify click count updates in real-time</li>
+                        <li>Verify timer color changes (yellow at 6s, red at 3s)</li>
+                        <li>Verify game ends exactly at 0.0 seconds</li>
+                        <li>Verify clicks outside playing state don't register</li>
+                    </ul>
+
+                    <h3>4. Blockchain Submission Tests</h3>
+                    <ul class="checklist">
+                        <li>Complete a game with wallet connected</li>
+                        <li>Verify "Submitting to blockchain" message</li>
+                        <li>Approve transaction in MetaMask</li>
+                        <li>Verify success message with transaction hash</li>
+                        <li>Check transaction on Sepolia Etherscan</li>
+                        <li>Verify on-chain records count increases</li>
+                        <li>Test with insufficient gas (reject transaction)</li>
+                        <li>Verify graceful error handling</li>
+                    </ul>
+
+                    <h3>5. Statistics Tests</h3>
+                    <ul class="checklist">
+                        <li>Verify best score updates when beaten</li>
+                        <li>Verify best score doesn't decrease</li>
+                        <li>Verify total games increments</li>
+                        <li>Verify total clicks accumulates</li>
+                        <li>Verify on-chain records matches blockchain</li>
+                        <li>Test localStorage persistence (refresh page)</li>
+                    </ul>
+
+                    <h3>6. Demo Mode Tests</h3>
+                    <ul class="checklist">
+                        <li>Test without MetaMask installed</li>
+                        <li>Verify demo mode message displays</li>
+                        <li>Verify game works without wallet</li>
+                        <li>Verify scores save to localStorage</li>
+                        <li>Verify "Not submitted to blockchain" message</li>
+                    </ul>
+
+                    <h3>7. UI/UX Tests</h3>
+                    <ul class="checklist">
+                        <li>Test on desktop (Chrome, Firefox, Safari)</li>
+                        <li>Test on mobile (iOS Safari, Android Chrome)</li>
+                        <li>Test on tablet</li>
+                        <li>Verify responsive layout works</li>
+                        <li>Verify all buttons have hover states</li>
+                        <li>Verify click animations appear</li>
+                        <li>Verify alerts auto-dismiss after 5 seconds</li>
+                        <li>Test loading states on buttons</li>
+                    </ul>
+
+                    <h2>Edge Cases to Test</h2>
+
+                    <h3>Timing Edge Cases</h3>
+                    <pre><code>// Test these scenarios:
+1. Click start and immediately disconnect wallet
+2. Submit score with 0 clicks
+3. Submit score with 1000 clicks (max)
+4. Try clicking before countdown finishes
+5. Try clicking after game ends</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>Network Edge Cases</h3>
+                    <pre><code>// Test these scenarios:
+1. Start game, switch network mid-game
+2. Submit score, reject transaction
+3. Submit score, run out of gas
+4. Disconnect internet during submission</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Verification Methods</h2>
+
+                    <h3>1. Browser Console</h3>
+                    <pre><code>// Open DevTools console and check for:
+- No error messages
+- Successful connection logs
+- Transaction hashes logged
+- No failed network requests</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>2. MetaMask Activity</h3>
+                    <ul>
+                        <li>Open MetaMask → Activity tab</li>
+                        <li>Verify all transactions show "Success"</li>
+                        <li>Click transaction → "View on block explorer"</li>
+                        <li>Verify contract interaction on Etherscan</li>
+                    </ul>
+
+                    <h3>3. Smart Contract Verification</h3>
+                    <pre><code>// On Remix IDE or Etherscan:
+1. Call getPlayerStats(YOUR_ADDRESS)
+2. Verify totalScores matches games played
+3. Verify bestScore matches your best
+4. Call getPlayerScores(YOUR_ADDRESS)
+5. Verify all scores are listed</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Performance Testing</h2>
+
+                    <h3>Load Time</h3>
+                    <ul>
+                        <li>Page should load in under 2 seconds</li>
+                        <li>All modules should initialize quickly</li>
+                        <li>No blocking JavaScript</li>
+                    </ul>
+
+                    <h3>Game Performance</h3>
+                    <ul>
+                        <li>Click registration should be instant</li>
+                        <li>Timer updates should be smooth (no jitter)</li>
+                        <li>Animations should run at 60fps</li>
+                    </ul>
+
+                    <div class="info-box success">
+                        <strong>Congratulations!</strong>
+                        <p>You've completed the entire lab manual. You now have a fully functional, production-ready blockchain clicker game with modular architecture, professional UI, and smart contract integration.</p>
+                    </div>
+
+                    <h2>Next Steps</h2>
+                    <ul>
+                        <li>Add leaderboard functionality</li>
+                        <li>Implement difficulty levels</li>
+                        <li>Add achievements/badges</li>
+                        <li>Create NFT rewards for high scores</li>
+                        <li>Add multiplayer features</li>
+                    </ul>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('deployment')">Previous: Deployment</button>
+                        <button class="btn" onclick="loadModule('troubleshooting')">Next: Troubleshooting</button>
+                    </div>
+                `,
+                'troubleshooting': `
+                    <h1>Troubleshooting Guide</h1>
+                    
+                    <div class="info-box info">
+                        <strong>Common Issues and Solutions</strong>
+                        <p>This guide covers the most frequently encountered problems and their solutions. If you encounter an issue not listed here, check the browser console for error messages.</p>
+                    </div>
+
+                    <h2>Wallet Connection Issues</h2>
+
+                    <h3>Problem: "MetaMask is not installed" error</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Install MetaMask browser extension from <code>https://metamask.io</code></li>
+                        <li>Restart your browser after installation</li>
+                        <li>Refresh the application page</li>
+                    </ol>
+
+                    <h3>Problem: Connection popup doesn't appear</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Check if popup was blocked - look for popup blocker icon in address bar</li>
+                        <li>Click MetaMask extension icon manually</li>
+                        <li>Ensure MetaMask is unlocked (enter password if needed)</li>
+                        <li>Try disconnecting from other sites in MetaMask settings</li>
+                    </ul>
+
+                    <h3>Problem: "No accounts found"</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Open MetaMask and ensure you have created/imported a wallet</li>
+                        <li>Make sure your MetaMask wallet is unlocked</li>
+                        <li>Check if you have at least one account visible</li>
+                        <li>Try clearing site permissions in MetaMask settings and reconnecting</li>
+                    </ol>
+
+                    <h2>Network Issues</h2>
+
+                    <h3>Problem: Stuck on wrong network</h3>
+                    <p><strong>Solution:</strong></p>
+                    <pre><code>1. Click MetaMask extension icon
+2. Click network dropdown at top
+3. Manually select "Sepolia Test Network"
+4. If not visible, enable "Show test networks" in MetaMask settings
+5. Refresh the application page</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>Problem: "Failed to switch network" error</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Manually add Sepolia network in MetaMask:
+                            <ul>
+                                <li>Network Name: <code>Sepolia Testnet</code></li>
+                                <li>RPC URL: <code>https://rpc.sepolia.org</code></li>
+                                <li>Chain ID: <code>11155111</code></li>
+                                <li>Currency Symbol: <code>ETH</code></li>
+                                <li>Explorer: <code>https://sepolia.etherscan.io</code></li>
+                            </ul>
+                        </li>
+                        <li>Save and select the network</li>
+                        <li>Refresh the application</li>
+                    </ol>
+
+                    <h2>Transaction Issues</h2>
+
+                    <h3>Problem: "Insufficient funds" error</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Get Sepolia test ETH from faucet: <code>https://sepoliafaucet.com</code></li>
+                        <li>Alternative faucet: <code>https://faucet.quicknode.com/ethereum/sepolia</code></li>
+                        <li>Wait for faucet transaction to confirm (1-2 minutes)</li>
+                        <li>Check balance in MetaMask before retrying</li>
+                    </ol>
+
+                    <h3>Problem: Transaction stuck or pending forever</h3>
+                    <p><strong>Solution:</strong></p>
+                    <pre><code>Option 1: Speed up transaction
+1. Open MetaMask activity tab
+2. Click pending transaction
+3. Click "Speed Up"
+4. Confirm with higher gas fee
+
+Option 2: Cancel transaction
+1. Open MetaMask activity tab
+2. Click pending transaction
+3. Click "Cancel"
+4. Confirm cancellation
+5. Try submitting score again</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>Problem: "Transaction failed" after confirmation</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Check contract address in <code>js/config.js</code> is correct</li>
+                        <li>Verify score is between 1 and 1000</li>
+                        <li>Ensure sufficient gas (increase gas limit if needed)</li>
+                        <li>Check transaction on Sepolia Etherscan for error details</li>
+                    </ul>
+
+                    <h2>Game Issues</h2>
+
+                    <h3>Problem: Clicks not registering</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Ensure game has started (countdown finished)</li>
+                        <li>Only click inside the blue click area</li>
+                        <li>Check browser console for JavaScript errors</li>
+                        <li>Clear browser cache and reload page</li>
+                    </ul>
+
+                    <h3>Problem: Timer not updating smoothly</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Close other resource-intensive browser tabs</li>
+                        <li>Disable browser extensions temporarily</li>
+                        <li>Try a different browser (Chrome recommended)</li>
+                        <li>Check if computer is under heavy load</li>
+                    </ul>
+
+                    <h3>Problem: Stats not updating after game</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Check if transaction confirmed on blockchain</li>
+                        <li>Wait 15-30 seconds for blockchain confirmation</li>
+                        <li>Refresh the page to reload stats</li>
+                        <li>Check browser console for errors</li>
+                    </ol>
+
+                    <h2>Module Loading Issues</h2>
+
+                    <h3>Problem: "Module not found" or import errors</h3>
+                    <p><strong>Solution:</strong></p>
+                    <div class="info-box warning">
+                        <strong>Important: ES6 modules require a web server</strong>
+                        <p>You cannot open index.html directly with file:// protocol</p>
+                    </div>
+                    <pre><code># Option 1: Using Python
+python3 -m http.server 8000
+
+# Option 2: Using Node.js http-server
+npx http-server -p 8000
+
+# Option 3: VS Code Live Server extension
+# Right-click index.html → "Open with Live Server"
+
+# Then open: http://localhost:8000</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>Problem: CORS errors in console</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Use a local web server (see above)</li>
+                        <li>Never use file:// protocol for ES6 modules</li>
+                        <li>Ensure all file paths are correct (case-sensitive)</li>
+                        <li>Check that all JavaScript files exist in correct directories</li>
+                    </ul>
+
+                    <h2>Smart Contract Issues</h2>
+
+                    <h3>Problem: Contract not deployed or not found</h3>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Verify contract is deployed to Sepolia testnet</li>
+                        <li>Check contract address on Sepolia Etherscan</li>
+                        <li>Update <code>CONTRACT_ADDRESS</code> in <code>js/config.js</code></li>
+                        <li>Ensure contract address is checksummed (correct capitalization)</li>
+                    </ol>
+
+                    <h3>Problem: "Execution reverted" error</h3>
+                    <p><strong>Solution:</strong></p>
+                    <pre><code>Common causes:
+1. Score out of range (must be 1-1000)
+2. Wrong function parameters
+3. Contract logic restrictions
+
+To debug:
+1. Check transaction on Etherscan
+2. Look for revert reason in transaction details
+3. Verify function call parameters
+4. Test contract functions in Remix IDE</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h2>Browser-Specific Issues</h2>
+
+                    <h3>Safari Issues</h3>
+                    <ul>
+                        <li>MetaMask may not work well - use Chrome or Firefox instead</li>
+                        <li>Enable "Allow cross-origin requests" in Develop menu</li>
+                        <li>Clear website data if experiencing issues</li>
+                    </ul>
+
+                    <h3>Firefox Issues</h3>
+                    <ul>
+                        <li>Ensure Enhanced Tracking Protection isn't blocking MetaMask</li>
+                        <li>Add exception for localhost in settings if needed</li>
+                        <li>Clear cookies and cache if connection fails</li>
+                    </ul>
+
+                    <h3>Brave Browser Issues</h3>
+                    <ul>
+                        <li>Disable Brave Shields for localhost</li>
+                        <li>Use MetaMask instead of Brave Wallet</li>
+                        <li>Allow all cookies for the application</li>
+                    </ul>
+
+                    <h2>Debug Checklist</h2>
+
+                    <div class="info-box info">
+                        <strong>Before Asking for Help</strong>
+                        <p>Complete this checklist to identify the issue:</p>
+                    </div>
+
+                    <ul class="checklist">
+                        <li>Open browser DevTools console (F12) and check for errors</li>
+                        <li>Verify MetaMask is installed and unlocked</li>
+                        <li>Confirm you're on Sepolia testnet in MetaMask</li>
+                        <li>Check you have Sepolia test ETH in wallet</li>
+                        <li>Verify running on local web server (not file://)</li>
+                        <li>Confirm all JavaScript files exist in correct locations</li>
+                        <li>Check contract address is correct in config.js</li>
+                        <li>Try in incognito/private browsing mode</li>
+                        <li>Test in different browser (Chrome recommended)</li>
+                        <li>Clear browser cache and cookies</li>
+                    </ul>
+
+                    <h2>Getting Help</h2>
+
+                    <h3>Include This Information</h3>
+                    <p>When reporting issues, provide:</p>
+                    <pre><code>1. Browser name and version
+2. Operating system
+3. Exact error message from console
+4. Steps to reproduce the issue
+5. Screenshot of the problem
+6. Transaction hash (if applicable)
+7. Contract address being used
+8. Network (should be Sepolia)
+9. What you've already tried</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <h3>Useful Console Commands</h3>
+                    <p>Run these in browser console for debugging:</p>
+                    <pre><code>// Check if MetaMask is available
+console.log(typeof window.ethereum !== 'undefined' ? 'MetaMask installed' : 'MetaMask NOT installed');
+
+// Check current network
+ethereum.request({ method: 'eth_chainId' }).then(console.log);
+
+// Check connected accounts
+ethereum.request({ method: 'eth_accounts' }).then(console.log);
+
+// Check localStorage stats
+console.log(JSON.parse(localStorage.getItem('playerStats')));</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>
+
+                    <div class="info-box success">
+                        <strong>Still Having Issues?</strong>
+                        <p>If none of these solutions work, try starting fresh with a clean browser profile and ensure all setup steps were followed correctly from the beginning.</p>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="btn btn-secondary" onclick="loadModule('testing')">Previous: Testing</button>
+                        <button class="btn" onclick="scrollToSection('intro')">Back to Introduction</button>
+                    </div>
+                `
+            };
+
+            const content = modules[moduleId] || '<h1>Module Not Found</h1><p>This module is under development. Please check back later or navigate to an available module.</p>';
+            document.getElementById('mainContent').innerHTML = content;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
